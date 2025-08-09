@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cricket Score App</title>
+  <style>
+    /* ==== Red & White Theme ==== */
+    body {
+      background-color: #fff;
+      color: #b71c1c; /* deep red */
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0; padding: 0 1rem;
+    }
+
+    h1, h2, h3 {
+      color: #b71c1c;
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+
+    form, #playerEntry, #tossSection, #playerSelectionScreen, #scoreSection {
+      max-width: 600px;
+      margin: 1rem auto;
+      background-color: #f9f9f9;
+      border: 2px solid #b71c1c;
+      border-radius: 10px;
+      padding: 1.5rem;
+      box-shadow: 0 0 10px #b71c1c66;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 0.4rem;
+      border: 1.5px solid #b71c1c;
+      border-radius: 5px;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+      color: #b71c1c;
+    }
+
+    button {
+      background-color: #b71c1c;
+      color: white;
+      border: none;
+      padding: 0.7rem 1.5rem;
+      font-size: 1rem;
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 0.3rem 0.5rem 0 0;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #7f1212;
+    }
+
+    ul {
+      list-style-type: decimal;
+      padding-left: 1.2rem;
+      color: #b71c1c;
+      max-height: 150px;
+      overflow-y: auto;
+      margin-bottom: 1rem;
+    }
+
+    #scoreDisplay, #overDisplay, #targetDisplay {
+      font-size: 1.5rem;
+      font-weight: 700;
+      text-align: center;
+      margin: 1rem 0;
+      color: #b71c1c;
+    }
+
+    #scoreSection button {
+      width: 50px;
+      margin: 0.3rem;
+      font-weight: 700;
+    }
+
+    #batOrBowlSection {
+      text-align: center;
+    }
+
+    /* Match Summary Card styling */
+    #matchSummary {
+      max-width: 600px; 
+      margin: 2rem auto; 
+      padding: 1.5rem; 
+      border: 2px solid #b71c1c; 
+      border-radius: 10px; 
+      background: #f9f9f9; 
+      color: #b71c1c;
+      text-align: center;
+      box-shadow: 0 0 15px #b71c1c99;
+    }
+  </style>
+</head>
+<body>
+  <h1>🏏 Cricket Score App - Match Setup & Players</h1>
+
+  <form id="matchSetupForm">
+    <div>
+      <label for="teamA">Team A Name:</label>
+      <input type="text" id="teamA" name="teamA" required />
+    </div>
+    <div>
+      <label for="teamB">Team B Name:</label>
+      <input type="text" id="teamB" name="teamB" required />
+    </div>
+    <div>
+      <label for="overs">Number of Overs:</label>
+      <input type="number" id="overs" name="overs" min="1" max="50" value="2" required />
+    </div>
+    <button type="submit">Start Player Entry</button>
+  </form>
+
+  <div id="playerEntry" style="display:none;">
+    <h2>Enter Players for <span id="teamName"></span></h2>
+    <input type="text" id="playerNameInput" placeholder="Player Name" />
+    <button id="addPlayerBtn">Add Player</button>
+    <ul id="playerList"></ul>
+    <button id="switchTeamBtn">Switch Team</button>
+    <button id="startMatchBtn" style="display:none;">Start Match</button>
+  </div>
+
+  <div id="tossSection" style="display:none;">
+    <h2>Toss</h2>
+    <p>Who won the toss?</p>
+    <button id="tossTeamABtn"></button>
+    <button id="tossTeamBBtn"></button>
+
+    <div id="batOrBowlSection" style="display:none;">
+      <p>Choose to:</p>
+      <button id="batBtn">Bat</button>
+      <button id="bowlBtn">Bowl</button>
+    </div>
+  </div>
+
+  <div id="playerSelectionScreen" style="display:none;">
+    <h2>Select Opening Players</h2>
+    <div>
+      <h3>Batting Team: <span id="battingTeamName"></span></h3>
+      <label for="batsman1Select">Batsman 1:</label>
+      <select id="batsman1Select"></select><br><br>
+      <label for="batsman2Select">Batsman 2:</label>
+      <select id="batsman2Select"></select>
+    </div>
+    <div>
+      <h3>Bowling Team: <span id="bowlingTeamName"></span></h3>
+      <label for="bowlerSelect">Bowler:</label>
+      <select id="bowlerSelect"></select>
+    </div>
+    <br>
+    <button id="confirmPlayersBtn">Start Match</button>
+  </div>
+
+  <div id="scoreSection" style="display:none;">
+    <h2>🏏 Live Match</h2>
+    <p id="scoreDisplay"></p>
+    <p id="overDisplay"></p>
+    <div id="batsmenInfo" style="margin-top: 10px; color: #b71c1c;"></div>
+    <div id="bowlerInfo" style="margin-top: 10px; color: #b71c1c;"></div>
+
+    <p id="targetDisplay" style="display:none;"></p>
+    <div style="text-align:center;">
+      <button onclick="addRun(0)">0</button>
+      <button onclick="addRun(1)">1</button>
+      <button onclick="addRun(2)">2</button>
+      <button onclick="addRun(3)">3</button>
+      <button onclick="addRun(4)">4</button>
+      <button onclick="addRun(6)">6</button>
+      <button onclick="addWicket() ">W</button>
+    </div>
+  </div>
+
+  <div id="changePlayersSection" style="display:none; max-width:600px; margin:1rem auto; border:2px solid #b71c1c; border-radius:10px; padding:1.5rem; background:#f9f9f9; box-shadow:0 0 10px #b71c1c66;">
+    <h2>Update Players</h2>
+    <p><strong>Select New Batsman</strong></p>
+    <select id="newBatsmanSelect"></select>
+
+    <p><strong>Select New Bowler</strong></p>
+    <select id="newBowlerSelect"></select>
+
+    <br><br>
+    <button id="confirmChangePlayersBtn">Confirm</button>
+  </div>
+
+  <!-- Match Summary container -->
+  <div id="matchSummary">ALL THE BEST</div>
+
+  <script src="script.js"></script>
+</body>
+</html>
